@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velocity Pro | Ultra-High Definition Recorder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050507;
+            --accent: #00f2ff;
+            --secondary: #7000ff;
+            --text: #ffffff;
+            --dim: #808090;
+            --danger: #ff2d55;
+            --glass: rgba(255, 255, 255, 0.02);
+            --border: rgba(255, 255, 255, 0.08);
+            --glow: rgba(0, 242, 255, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(112, 0, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(0, 242, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, #10101a 0%, #050507 100%);
+            overflow: hidden;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid var(--border);
+            border-radius: 48px;
+            padding: 4rem 3rem;
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.9);
+            position: relative;
+            z-index: 10;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 48px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent, rgba(255,255,255,0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Recording Mode */
+        body.recording { background: #000; }
+        body.recording .card { 
+            background: transparent; 
+            border: 1px solid rgba(255,255,255,0.03);
+            box-shadow: none;
+            backdrop-filter: none;
+            transform: scale(0.95);
+        }
+        body.recording .hide-on-record { display: none; }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -3px;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to bottom, #fff 30%, #a0a0ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(112, 0, 255, 0.1);
+            color: #d1b1ff;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            letter-spacing: 1.5px;
+            border: 1px solid rgba(112, 0, 255, 0.3);
+            text-transform: uppercase;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 3rem;
+        }
+
+        .field { 
+            text-align: left;
+            background: rgba(255,255,255,0.03);
+            padding: 15px;
+            border-radius: 24px;
+            border: 1px solid transparent;
+            transition: all 0.3s;
+        }
+        .field:focus-within {
+            background: rgba(255,255,255,0.06);
+            border-color: var(--border);
+        }
+
+        label { 
+            display: block; 
+            font-size: 0.65rem; 
+            font-weight: 800; 
+            color: var(--dim); 
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        select {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: white;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+        }
+
+        select option {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .btn-stack { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+
+        button {
+            padding: 24px 60px;
+            border-radius: 30px;
+            font-family: inherit;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            border: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            letter-spacing: 1px;
+        }
+
+        #startBtn {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 10px 40px rgba(255,255,255,0.2);
+        }
+        #startBtn:hover { 
+            transform: translateY(-5px) scale(1.05); 
+            box-shadow: 0 20px 60px rgba(255,255,255,0.3);
+            background: var(--accent);
+        }
+
+        #stopBtn {
+            background: var(--danger);
+            color: white;
+            display: none;
+            box-shadow: 0 10px 30px rgba(255, 45, 85, 0.3);
+        }
+        #stopBtn:hover { transform: scale(1.05); }
+
+        .timer {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3.5rem;
+            font-weight: 500;
+            margin-top: 1rem;
+            display: none;
+            letter-spacing: -2px;
+            color: var(--accent);
+        }
+
+        .recording-status {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: var(--danger);
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .dot {
+            width: 14px; height: 14px; background: var(--danger);
+            border-radius: 50%; animation: pulse 1s infinite cubic-bezier(0.455, 0.03, 0.515, 0.955);
+            box-shadow: 0 0 15px var(--danger);
+        }
+
+        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1); } }
+
+        .hint {
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            color: var(--dim);
+            max-width: 400px;
+            margin-inline: auto;
+            line-height: 1.6;
+        }
+
+        /* Glassmorphism background elements */
+        .bg-blob {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 1;
+            opacity: 0.2;
+        }
+        .blob-1 { top: -100px; left: -100px; background: var(--accent); }
+        .blob-2 { bottom: -100px; right: -100px; background: var(--secondary); }
+    </style>
+</head>
+<body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <div class="card">
+        <div class="recording-status" id="recStatus">
+            <div class="dot"></div>
+            REC · <span id="resIndicator">LIVE</span>
+        </div>
+
+        <div class="hide-on-record">
+            <span class="badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+                Next-Gen Recording
+            </span>
+            <h1>VELOCITY PRO</h1>
+            <p style="color: var(--dim); margin-bottom: 3rem; font-weight: 500;">Capture Every Pixel. Zero Overhead.</p>
+
+            <div class="config-grid">
+                <div class="field">
+                    <label>Resolution</label>
+                    <select id="resolution">
+                        <option value="native">Native (Recommended)</option>
+                        <option value="1440" selected>Cinema 2K (1440p)</option>
+                        <option value="1080">Full HD (1080p)</option>
+                        <option value="720">HD (720p)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Bitrate Control</label>
+                    <select id="bitrate">
+                        <option value="100">Hyperraw (100 Mbps)</option>
+                        <option value="50" selected>Studio (50 Mbps)</option>
+                        <option value="25">Pro (25 Mbps)</option>
+                        <option value="10">Web (10 Mbps)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Frame rate</label>
+                    <select id="fps">
+                        <option value="60">Sync 60 FPS</option>
+                        <option value="30">Cinema 30 FPS</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-stack">
+            <button id="startBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg>
+                START CAPTURE
+            </button>
+            <button id="stopBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                FINISH & DOWNLOAD
+            </button>
+        </div>
+
+        <div class="timer" id="timer">00:00:00</div>
+        
+        <p class="hint hide-on-record">Optimized for high-performance displays. Recording is processed locally for maximum privacy and speed.</p>
+    </div>
+
+    <script>
+        let recorder;
+        let chunks = [];
+        let stream;
+        let startTime;
+        let timerInt;
+
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const timer = document.getElementById('timer');
+        const recStatus = document.getElementById('recStatus');
+        const resIndicator = document.getElementById('resIndicator');
+
+        async function startRecording() {
+            try {
+                const resolution = document.getElementById('resolution').value;
+                const fps = parseInt(document.getElementById('fps').value);
+                const bitrate = parseInt(document.getElementById('bitrate').value) * 1000000;
+
+                const constraints = {
+                    video: {
+                        frameRate: { ideal: fps, max: fps }
+                    },
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false
+                    },
+                    systemAudio: "include"
+                };
+
+                // Apply resolution constraints if not native
+                if (resolution === '1440') {
+                    constraints.video.width = { ideal: 2560 };
+                    constraints.video.height = { ideal: 1440 };
+                } else if (resolution === '1080') {
+                    constraints.video.width = { ideal: 1920 };
+                    constraints.video.height = { ideal: 1080 };
+                } else if (resolution === '720') {
+                    constraints.video.width = { ideal: 1280 };
+                    constraints.video.height = { ideal: 720 };
+                }
+
+                stream = await navigator.mediaDevices.getDisplayMedia(constraints);
+
+                // Set content hint for smoother motion
+                const vTrack = stream.getVideoTracks()[0];
+                if (vTrack && 'contentHint' in vTrack) vTrack.contentHint = 'motion';
+                
+                const settings = vTrack.getSettings();
+                resIndicator.textContent = `${settings.width}x${settings.height} @ ${Math.round(settings.frameRate)}FPS`;
+
+                const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') 
+                    ? 'video/webm;codecs=vp9' 
+                    : 'video/webm';
+
+                const options = {
+                    mimeType,
+                    videoBitsPerSecond: bitrate
+                };
+
+                recorder = new MediaRecorder(stream, options);
+                chunks = [];
+
+                recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+                recorder.onstop = exportVideo;
+
+                vTrack.onended = stopRecording;
+
+                recorder.start(1000); 
+
+                // UI State
+                document.body.classList.add('recording');
+                startBtn.style.display = 'none';
+                stopBtn.style.display = 'flex';
+                recStatus.style.display = 'flex';
+                timer.style.display = 'block';
+                startTime = Date.now();
+                timerInt = setInterval(updateTimer, 1000);
+
+            } catch (err) {
+                console.error(err);
+                alert("Recording failed: " + err.message);
+            }
+        }
+
+        function stopRecording() {
+            if (recorder && recorder.state !== 'inactive') recorder.stop();
+            if (stream) stream.getTracks().forEach(t => t.stop());
+            clearInterval(timerInt);
+        }
+
+        function updateTimer() {
+            const diff = Date.now() - startTime;
+            const h = Math.floor(diff / 3600000).toString().padStart(2, '0');
+            const m = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
+            const s = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
+            timer.textContent = `${h}:${m}:${s}`;
+        }
+
+        function exportVideo() {
+            if (chunks.length === 0) return;
+            const blob = new Blob(chunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `VelocityPro_${new Date().getTime()}.webm`;
+            a.click();
+            
+            // Reset
+            document.body.classList.remove('recording');
+            startBtn.style.display = 'flex';
+            stopBtn.style.display = 'none';
+            recStatus.style.display = 'none';
+            timer.style.display = 'none';
+            timer.textContent = "00:00:00";
+        }
+
+        startBtn.onclick = startRecording;
+        stopBtn.onclick = stopRecording;
+    </script>
+</body>
+</html>
